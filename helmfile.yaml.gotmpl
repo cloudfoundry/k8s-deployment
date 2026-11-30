@@ -693,6 +693,7 @@ releases:
       - rep:
           enabled: true
           workloadsNamespace: {{ .Values.workloadsNamespace }}
+          evacuationTimeoutInSeconds: 0
           certificateSecrets:
             loggregator: all-in-one-tls
             locket: all-in-one-tls
