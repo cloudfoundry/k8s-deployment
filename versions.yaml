@@ -94,7 +94,7 @@ stacks:
   default: cflinuxfs4
   cflinuxfs4:
     image: ghcr.io/cloudfoundry/k8s/cflinuxfs4
-    tag: 1.337.0
+    tag: 1.339.0
   cflinuxfs5:
     image: ghcr.io/cloudfoundry/k8s/cflinuxfs5
     tag: 0.74.0
