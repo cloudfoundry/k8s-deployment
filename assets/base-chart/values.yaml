@@ -2,7 +2,7 @@ caCert: ""
 caKey: ""
 tlsCert: ""
 tlsKey: ""
-cni: ""
+workloadsNamespace: ""
 systemDomain: ""
 appsDomain: ""
 gateway:

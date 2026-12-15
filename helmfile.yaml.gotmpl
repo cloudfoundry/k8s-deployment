@@ -119,7 +119,7 @@ releases:
     needs:
       - istio-system/istiod
     values:
-      - cni: {{ .Values.cni }}
+      - workloadsNamespace: {{ .Values.workloadsNamespace }}
         systemDomain: {{ .Values.systemDomain }}
         appsDomain: {{ .Values.appsDomain }}
         gateway:
@@ -142,6 +142,7 @@ releases:
           - "-c"
           - |
             kubectl apply --server-side --filename assets/gateway-api.yaml
+            kubectl create namespace {{ .Values.workloadsNamespace }} --dry-run=client -o yaml | kubectl apply -f -
 
   - name: nats
     namespace: {{ .Values.systemNamespace }}
@@ -720,7 +721,6 @@ releases:
         args:
           - "-c"
           - |
-            kubectl create namespace {{ .Values.workloadsNamespace }} --dry-run=client -o yaml | kubectl apply -f -
             kubectl create configmap trusted-system-certs --namespace {{ .Values.workloadsNamespace }} --from-file=trusted-ca-1.crt={{ .Values.certsDir }}/ca.crt --dry-run=client -o yaml | kubectl apply -f -
 
   - name: capi
