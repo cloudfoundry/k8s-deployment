@@ -4,6 +4,9 @@ set -e
 
 . temp/secrets.sh
 . scripts/tools.sh
+. scripts/mirror.sh
+
+mirror::resolve
 
 tools::install::helmfile
 tools::install::helm

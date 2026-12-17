@@ -7,8 +7,10 @@ mkdir -p temp/certs
 CLUSTER_DOMAIN="${1}"
 sed "s/\${CLUSTER_DOMAIN}/${CLUSTER_DOMAIN}/g" certs/all-in-one.conf.tpl > temp/certs/all-in-one.conf
 
-OPENSSL="docker run --rm -v $(pwd)/temp/certs:/certs -v $(pwd)/temp/certs/all-in-one.conf:/all-in-one.conf alpine/openssl"
-SSH_KEYGEN="docker run --rm -v $(pwd)/temp/certs:/certs --entrypoint /usr/bin/ssh-keygen linuxserver/openssh-server"
+. "$(dirname "$0")/mirror.sh"
+mirror::resolve
+OPENSSL="docker run --rm -v $(pwd)/temp/certs:/certs -v $(pwd)/temp/certs/all-in-one.conf:/all-in-one.conf ${MIRROR_REGISTRY}/alpine/openssl"
+SSH_KEYGEN="docker run --rm -v $(pwd)/temp/certs:/certs --entrypoint /usr/bin/ssh-keygen ${MIRROR_REGISTRY}/linuxserver/openssh-server"
 
 $OPENSSL genrsa -traditional -out /certs/ca.key 4096
 $OPENSSL req -x509 -key /certs/ca.key -out /certs/ca.crt -days 365 -noenc -subj "/CN=ca/O=ca" \
@@ -24,7 +26,7 @@ $OPENSSL req -x509 -key /certs/uaa-saml.key -out /certs/uaa-saml.crt -days 365 -
 rm -f temp/certs/ssh_key temp/certs/ssh_key.pub
 $SSH_KEYGEN -t rsa -b 4096 -f /certs/ssh_key -N "" > /dev/null 2>&1
 
-docker run --rm -v $(pwd)/temp:/temp alpine chown -R $(id -u):$(id -g) /temp
+docker run --rm -v $(pwd)/temp:/temp ${MIRROR_REGISTRY}/alpine chown -R $(id -u):$(id -g) /temp
 
 echo "export BLOBSTORE_PASSWORD=$($OPENSSL rand -hex 16)" > temp/secrets.sh
 echo "export DB_PASSWORD=$($OPENSSL rand -hex 16)" >> temp/secrets.sh

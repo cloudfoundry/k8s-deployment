@@ -19,6 +19,12 @@ environments:
       {{- end }}
       {{- end }}
 ---
+{{- /* Docker Hub images come from a mirror (MIRROR_REGISTRY, e.g. ghcr.io/cloudfoundry/mirror). Setting it to docker.io uses Docker Hub directly. */}}
+{{- $mirror := .Values.mirrorRegistry }}
+{{- $mirrorParts := splitList "/" $mirror }}
+{{- $mirrorHost := first $mirrorParts }}
+{{- $mirrorPrefix := "" }}
+{{- if gt (len $mirrorParts) 1 }}{{ $mirrorPrefix = printf "%s/" (join "/" (rest $mirrorParts)) }}{{ end }}
 repositories:
   - name: nats
     url: https://nats-io.github.io/k8s/helm/charts
@@ -104,6 +110,8 @@ releases:
       - istio-base
     values:
       - ./assets/values/istiod.yaml
+      - global:
+          hub: {{ $mirror }}/istio
     hooks:
       - events: ["presync"]
         showlogs: true
@@ -152,6 +160,14 @@ releases:
       - "{{ .Values.systemNamespace }}/base"
     values:
       - ./assets/values/nats.yaml
+      - container:
+          image:
+            registry: {{ $mirrorHost }}
+            repository: {{ $mirrorPrefix }}nats
+        reloader:
+          image:
+            registry: {{ $mirrorHost }}
+            repository: {{ $mirrorPrefix }}natsio/nats-server-config-reloader
 
   - name: postgresql
     namespace: {{ .Values.systemNamespace }}
@@ -161,6 +177,13 @@ releases:
       - "{{ .Values.systemNamespace }}/base"
     values:
       - ./assets/values/postgresql.yaml
+      - image:
+          registry: {{ $mirrorHost }}
+          repository: {{ $mirrorPrefix }}bitnamilegacy/postgresql
+        volumePermissions:
+          image:
+            registry: {{ $mirrorHost }}
+            repository: {{ $mirrorPrefix }}bitnamilegacy/os-shell
       - auth:
           password: {{ .Values.secrets.dbPassword }}
       - {{- toYaml .Values.postgresql | nindent 8 }}
@@ -181,7 +204,8 @@ releases:
         auth:
           rootPassword: {{ .Values.secrets.blobstorePassword }}
         image:
-          repository: bitnamilegacy/minio
+          registry: {{ $mirrorHost }}
+          repository: {{ $mirrorPrefix }}bitnamilegacy/minio
         global:
           security:
             allowInsecureImages: true
