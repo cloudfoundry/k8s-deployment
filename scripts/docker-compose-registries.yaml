@@ -1,5 +1,5 @@
 x-registry-cache: &registry-cache
-  image: registry:3
+  image: ${MIRROR_REGISTRY:-ghcr.io/cloudfoundry/mirror}/registry:3
   restart: always
   networks:
     - kind

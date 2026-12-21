@@ -3,6 +3,9 @@
 set -e
 
 . scripts/tools.sh
+. scripts/mirror.sh
+
+mirror::resolve
 
 configure_registry_mirror() {
   local cache_name=$1
@@ -72,7 +75,13 @@ if [ "${CNI}" = "calico" ]; then
   kind_config="$kind_config.tmp"
 fi
 
-kind create cluster --name "cfk8s" --config=$kind_config
+# Node image comes from our GHCR mirror (see scripts/mirror-images.sh) to avoid Docker Hub rate limits.
+# Keep the tag in sync with the default node image of KIND_VERSION in scripts/tools.sh and scripts/mirror-images.sh.
+# The digest is the one from the kind release notes; the image is only valid for that exact build.
+KIND_NODE_TAG="v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
+KIND_NODE_IMAGE="${KIND_NODE_IMAGE:-${MIRROR_REGISTRY}/kindest/node:${KIND_NODE_TAG}}"
+
+kind create cluster --name "cfk8s" --image "$KIND_NODE_IMAGE" --config=$kind_config
 
 # masked sysfs blocks user namespaces, remove when https://github.com/kubernetes-sigs/kind/issues/3436 is fixed.
 for node in $(kind get nodes --name cfk8s); do

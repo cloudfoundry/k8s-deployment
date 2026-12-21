@@ -1,0 +1,51 @@
+name: Mirror Docker Hub images
+
+concurrency:
+  group: mirror-images
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/mirror-images.sh
+      - scripts/tools.sh
+      - .github/workflows/mirror-images.yaml
+      - versions.yaml
+  schedule:
+    - cron: '0 5 * * 1'
+
+jobs:
+  mirror:
+    if: github.repository == 'cloudfoundry/k8s-deployment'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: |
+          . scripts/tools.sh
+          tools::install::crane
+          tools::install::yq
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+      - name: Log in to ghcr.io
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$GITHUB_TOKEN" | crane auth login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Log in to Docker Hub (optional)
+        # Only needed if anonymous pulls hit the rate limit; skipped when the secrets are not set.
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            echo "$DOCKERHUB_TOKEN" | crane auth login index.docker.io -u "$DOCKERHUB_USERNAME" --password-stdin
+          fi
+      - name: Mirror images
+        run: ./scripts/mirror-images.sh

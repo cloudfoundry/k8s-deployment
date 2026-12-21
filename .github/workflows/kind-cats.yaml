@@ -60,6 +60,8 @@ jobs:
       - name: Start extra services
         if: steps.check_changes.outputs.skip != 'true'
         run: |
+          . scripts/mirror.sh
+          mirror::resolve
           docker compose -p cats -f "scripts/docker-compose-cats.yaml" --progress plain up -d
       - name: setup CF tests
         if: steps.check_changes.outputs.skip != 'true'

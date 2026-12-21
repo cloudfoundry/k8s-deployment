@@ -55,11 +55,13 @@ runs:
     - name: Set kernel settings
       shell: bash
       run: |
+        . kind-deployment/scripts/mirror.sh
+        mirror::resolve
         docker run --rm \
           --privileged \
           --pid host \
           -v /lib/modules:/lib/modules:ro \
-          alpine sh -c "sysctl -w fs.inotify.max_user_instances=512 && modprobe nfs && modprobe nfsd && modprobe fuse"
+          "${MIRROR_REGISTRY}/alpine" sh -c "sysctl -w fs.inotify.max_user_instances=512 && modprobe nfs && modprobe nfsd && modprobe fuse"
         test -c /dev/fuse
     - name: Allow mapfs mounts in AppArmor
       shell: bash

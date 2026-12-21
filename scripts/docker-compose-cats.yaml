@@ -1,6 +1,6 @@
 services:
   internal-service:
-    image: nginx:alpine
+    image: ${MIRROR_REGISTRY:-ghcr.io/cloudfoundry/mirror}/nginx:alpine
     container_name: internal-service
     restart: always
     ports:
