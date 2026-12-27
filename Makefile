@@ -12,8 +12,8 @@ install:
 
 login:
 	@ . temp/secrets.sh; \
-	curl --silent --show-error --fail --insecure --retry 9 --retry-delay 5 --retry-all-errors --output /dev/null "https://api.cf.$(CLUSTER_DOMAIN)/v3/info"; \
-	echo "API is ready. Logging in..."; \
+	curl --silent --show-error --fail --insecure --retry 60 --retry-delay 5 --retry-all-errors --output /dev/null "https://api.cf.$(CLUSTER_DOMAIN)/v3/info" && \
+	echo "API is ready. Logging in..." && \
 	cf login -a https://api.cf.$(CLUSTER_DOMAIN) -u ccadmin -p "$$CC_ADMIN_PASSWORD" --skip-ssl-validation
 
 create-kind:
