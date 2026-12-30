@@ -4,7 +4,7 @@ set -e
 set -o pipefail
 
 # renovate: dataSource=github-releases depName=helmfile/helmfile
-export HELMFILE_VERSION="1.9.0"
+export HELMFILE_VERSION="1.10.0"
 # renovate: dataSource=github-releases depName=helm/helm
 export HELM_VERSION="4.3.3"
 # renovate: dataSource=github-releases depName=kubernetes-sigs/kind
