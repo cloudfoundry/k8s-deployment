@@ -1,7 +1,7 @@
 charts:
   capi:
     url: cloudfoundry-k8s/capi
-    version: 1.255.0
+    version: 1.256.0
   cfNetworking:
     url: cloudfoundry-k8s/cf-networking
     version: 3.135.0
@@ -15,7 +15,7 @@ charts:
     version: 3.33.1
   credhub:
     url: cloudfoundry-k8s/credhub
-    version: 2.18.0
+    version: 2.18.1
   diego:
     url: cloudfoundry-k8s/diego
     version: 2.156.0
@@ -55,7 +55,7 @@ charts:
     version: 0.404.0
   uaa:
     url: cloudfoundry-k8s/uaa
-    version: 79.13.0
+    version: 79.14.0
 buildpacks:
   binary-buildpack:
     image: ghcr.io/cloudfoundry/k8s/binary-buildpack
@@ -65,7 +65,7 @@ buildpacks:
     tag: 2.4.57
   java-buildpack:
     image: ghcr.io/cloudfoundry/k8s/java-buildpack
-    tag: 5.1.4
+    tag: 5.1.5
   go-buildpack:
     image: ghcr.io/cloudfoundry/k8s/go-buildpack
     tag: 1.12.0
@@ -74,10 +74,10 @@ buildpacks:
     tag: 1.2.44
   nodejs-buildpack:
     image: ghcr.io/cloudfoundry/k8s/nodejs-buildpack
-    tag: 1.9.10
+    tag: 1.9.11
   php-buildpack:
     image: ghcr.io/cloudfoundry/k8s/php-buildpack
-    tag: 5.1.7
+    tag: 5.1.8
   python-buildpack:
     image: ghcr.io/cloudfoundry/k8s/python-buildpack
     tag: 1.9.10
@@ -94,7 +94,7 @@ stacks:
   default: cflinuxfs4
   cflinuxfs4:
     image: ghcr.io/cloudfoundry/k8s/cflinuxfs4
-    tag: 1.345.0
+    tag: 1.350.0
   cflinuxfs5:
     image: ghcr.io/cloudfoundry/k8s/cflinuxfs5
     tag: 0.74.0
